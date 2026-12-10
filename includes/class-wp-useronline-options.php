@@ -123,7 +123,7 @@ class WP_UserOnline_Options {
 						'guests'  => __( ',', 'wp-useronline' ) . ' ',
 						'bots'    => __( ',', 'wp-useronline' ) . ' ',
 					),
-					'text'       => '<strong>%USERS%</strong> ' . __( 'Browsing This Page.', 'wp-useronline' ) . '<br />' . _x( 'Users', 'Template Element', 'wp-useronline' ) . ': <strong>%MEMBER_NAMES%%GUESTS_SEPARATOR%%GUESTS%%BOTS_SEPARATOR%%BOTS%</strong>',
+					'text'       => '<strong>%USERS%</strong> ' . __( 'Browsing This Page.', 'wp-useronline' ) . '<br>' . _x( 'Users', 'Template Element', 'wp-useronline' ) . ': <strong>%MEMBER_NAMES%%GUESTS_SEPARATOR%%GUESTS%%BOTS_SEPARATOR%%BOTS%</strong>',
 				),
 			),
 		);

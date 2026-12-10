@@ -65,6 +65,12 @@ the six, and none of them moved.
   shortcode registration passed `users_online_page` directly and got the markup
   raw — a stored XSS the e2e sweep found. Three call sites each deciding is the
   defect; a fourth wrapper would be a fourth place to forget (commit `e49b290`).
+* **`users_online_page()` encodes every square bracket in what it returns.**
+  WordPress runs `do_shortcode()` over a dynamic block's output after
+  `do_blocks()`, and `esc_html()` keeps brackets, so a guest's page title of
+  `[gallery ...]`, posted anonymously to the AJAX or REST heartbeat, ran for
+  everyone viewing the block. Encode on the way out, not on the way in: a
+  stored `&#91;` would be double-escaped into visible text.
 * **Hooks are registered unconditionally and the setting is read inside the
   callback.** `add_hooks()` runs on `plugins_loaded`, before `after_setup_theme`;
   reading a setting there merges the defaults, which carry `__()` strings, and

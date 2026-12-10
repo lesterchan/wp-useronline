@@ -222,7 +222,9 @@ class WP_UserOnline_Blocks_Test extends WP_UserOnline_TestCase {
 
 		$this->assertStringContainsString( 'id="useronline-details"', $block, 'The block rendered the listing.' );
 		$this->assertStringContainsString( '#1 - Ada', $block, 'And the listing has the crowd in it.' );
-		$this->assertSame( $shortcode, $block, 'And it is what the shortcode renders.' );
+		// do_shortcode() turns &#91; back into [ once it has run, so the shortcode
+		// shows the template's brackets literally where the block encodes them.
+		$this->assertSame( $shortcode, unescape_invalid_shortcodes( $block ), 'And it is what the shortcode renders.' );
 	}
 
 	/**
@@ -398,5 +400,44 @@ class WP_UserOnline_Blocks_Test extends WP_UserOnline_TestCase {
 		do_blocks( '<!-- wp:wp-useronline/page-useronline /-->' );
 
 		$this->assertSame( $before, $this->rows(), 'Rendering a published post did not add a row.' );
+	}
+
+	// --- shortcodes in the block's output --------------------------------
+
+	/**
+	 * A shortcode in a visitor's page title is shown as text, not run.
+	 *
+	 * Reported to Patchstack: the title comes from the visitor, core runs
+	 * do_shortcode() after do_blocks(), and esc_html() leaves brackets alone.
+	 *
+	 * @return void
+	 */
+	public function test_a_shortcode_in_a_page_title_is_not_run() {
+		add_shortcode(
+			'wp_useronline_sentinel',
+			static function () {
+				return 'SENTINEL-RAN';
+			}
+		);
+		$this->record_row( array( 'page_title' => 'zu1t [wp_useronline_sentinel]' ) );
+
+		$rendered = apply_filters( 'the_content', '<!-- wp:' . self::BLOCK . ' /-->' );
+
+		$this->assertStringNotContainsString( 'SENTINEL-RAN', $rendered, 'The shortcode did not run.' );
+		$this->assertStringContainsString( 'zu1t &#91;wp_useronline_sentinel&#93;', $rendered, 'The title is shown as text.' );
+	}
+
+	/**
+	 * The encoded brackets do not split the two entry points apart.
+	 *
+	 * @return void
+	 */
+	public function test_the_block_and_the_shortcode_agree_on_a_bracketed_title() {
+		$this->record_row( array( 'page_title' => 'zu1t [gallery]' ) );
+
+		$block = WP_UserOnline_Blocks::render_page_useronline();
+
+		$this->assertStringNotContainsString( '[gallery]', $block, 'No raw bracket survives.' );
+		$this->assertSame( do_shortcode( '[page_useronline]' ), unescape_invalid_shortcodes( $block ), 'The two entry points agree once do_shortcode() has restored the brackets.' );
 	}
 }

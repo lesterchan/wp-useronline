@@ -3,8 +3,8 @@ Contributors: GamerZ
 Donate link: https://lesterchan.net/site/donation/  
 Tags: useronline, usersonline, wp-useronline, online, widget  
 Requires at least: 6.8  
-Tested up to: 7.1  
-Stable tag: 4.0.2  
+Tested up to: 7.2  
+Stable tag: 4.0.3  
 Requires PHP: 8.2  
 License: GPLv2 or later  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -240,6 +240,9 @@ and PHP 7.4.
 4. The users-online page a visitor sees, from the shortcode
 
 ## Changelog
+### 4.0.3
+* FIXED: A visitor who was not logged in could run any shortcode on a page holding the Users Online block, by sending it as the title of the page they were viewing. WordPress runs shortcodes over a block's output, and the title was escaped in a way that kept the square brackets. Brackets in the users online page are now encoded, so a title shows as the visitor sent it and nothing in it runs. Props khanhdlq for reporting it through Patchstack
+
 ### 4.0.2
 * NEW: A `wp_useronline_needs_scripts` filter, for code that renders the counters where WP-UserOnline cannot see it coming. The refresh script loads only when something on the page has rendered a counter or a listing, and it is enqueued from `wp_footer` — the one pass. Markup fetched over `admin-ajax.php` or the REST API into a page that shows none of its own reaches neither, so its numbers never refreshed. Returning true from the filter is how such a page asks for the script.
 

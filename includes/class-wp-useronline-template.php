@@ -463,6 +463,21 @@ class WP_UserOnline_Template {
 	}
 
 	/**
+	 * Encode square brackets so no later do_shortcode() pass can run them.
+	 *
+	 * The block's output goes into the_content at do_blocks (priority 9), before
+	 * core's do_shortcode (11), and esc_html() leaves brackets alone; without
+	 * this a visitor could run any shortcode by sending it as their page title.
+	 *
+	 * @param string $html Markup.
+	 *
+	 * @return string
+	 */
+	public static function encode_shortcode_brackets( $html ) {
+		return str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), $html );
+	}
+
+	/**
 	 * Count users in each bucket.
 	 *
 	 * @param array $buckets Users grouped by type.

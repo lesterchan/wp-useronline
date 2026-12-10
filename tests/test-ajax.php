@@ -360,4 +360,37 @@ class WP_UserOnline_Ajax_Test extends WP_UserOnline_TestCase {
 		$this->assertStringNotContainsString( 'SECRET-ADMIN-PAGE', $response, 'an admin page title leaked to a logged-out caller' );
 		$this->assertStringNotContainsString( 'options-general', $response, 'an admin page URL leaked to a logged-out caller' );
 	}
+
+	/**
+	 * A shortcode posted as page_title is stored, but never run by the block.
+	 *
+	 * The report's reproduction: one anonymous POST, then any visitor opening a
+	 * page that holds the block.
+	 *
+	 * @return void
+	 */
+	public function test_a_shortcode_posted_as_the_page_title_does_not_run_in_the_block() {
+		add_shortcode(
+			'wp_useronline_sentinel',
+			static function () {
+				return 'SENTINEL-RAN';
+			}
+		);
+
+		$this->do_ajax(
+			array(
+				'mode'       => 'count',
+				'page_url'   => home_url( '/' ),
+				'page_title' => 'zu1t [wp_useronline_sentinel]',
+			)
+		);
+		$this->reset_statics();
+
+		$rendered = apply_filters( 'the_content', '<!-- wp:wp-useronline/page-useronline /-->' );
+		remove_shortcode( 'wp_useronline_sentinel' );
+
+		$this->assertSame( 1, $this->rows(), 'The visit was recorded.' );
+		$this->assertStringNotContainsString( 'SENTINEL-RAN', $rendered, 'The shortcode did not run.' );
+		$this->assertStringContainsString( 'zu1t &#91;wp_useronline_sentinel&#93;', $rendered, 'The title is shown as text.' );
+	}
 }

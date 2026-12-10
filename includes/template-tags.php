@@ -185,7 +185,9 @@ function users_online_page() {
 	 *
 	 * @param string $output Escaped markup.
 	 */
-	return apply_filters( 'wp_useronline_page', $output );
+	$output = (string) apply_filters( 'wp_useronline_page', $output );
+
+	return WP_UserOnline_Template::encode_shortcode_brackets( $output );
 }
 
 /**
