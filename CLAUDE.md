@@ -46,6 +46,11 @@ the six, and none of them moved.
 
 ## Traps
 
+* **A page the public cannot see is recorded without its title or address.**
+  `is_private_location()` decides while recording, as the visitor on the page,
+  because `url_to_postid()` queries as the current user: asked later by whoever
+  reads the listing, a private post would not resolve and would be shown. The
+  cost is that the admin screen cannot say where such a member is.
 * **A timeout of zero would purge every row on the next request**, so
   `sanitize()` replaces it with the default rather than storing it.
 * **Capabilities are filtered per context, and one of them was a real

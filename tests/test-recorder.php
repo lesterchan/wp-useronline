@@ -334,6 +334,58 @@ class WP_UserOnline_Recorder_Test extends WP_UserOnline_TestCase {
 		$this->assertSame( 'Wanda', $row['user_name'], 'the display name was not recorded' );
 	}
 
+	/**
+	 * The listing is public, and a preview's title is a draft's title.
+	 */
+	public function test_a_preview_is_recorded_without_its_title_or_address() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$post_id = self::factory()->post->create( array( 'post_status' => 'draft' ) );
+
+		WP_UserOnline_Recorder::record( '/?p=' . $post_id . '&preview=true', 'Unannounced product' );
+
+		$row = $this->last_row();
+
+		$this->assertSame( 'member', $row['user_type'], 'The editor is still counted as online.' );
+		$this->assertSame( '', $row['page_title'], 'But the draft title is not recorded.' );
+		$this->assertSame( '', $row['page_url'], 'And neither is its address.' );
+	}
+
+	public function test_a_private_post_is_recorded_without_its_title_or_address() {
+		// Pretty permalinks, so url_to_postid() has to query rather than read ?p=.
+		$this->set_permalink_structure( '/%postname%/' );
+		wp_set_current_user( $this->create_admin() );
+		$post_id = self::factory()->post->create( array( 'post_status' => 'private' ) );
+
+		WP_UserOnline_Recorder::record( wp_make_link_relative( get_permalink( $post_id ) ), 'Private: Board minutes' );
+
+		$this->assertSame( '', $this->last_row()['page_title'], 'A private post title is not recorded.' );
+	}
+
+	public function test_a_referral_from_a_preview_is_dropped() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$_SERVER['HTTP_REFERER'] = home_url( '/?p=12&preview=true' );
+
+		WP_UserOnline_Recorder::record( '/public/', 'Public' );
+
+		$row = $this->last_row();
+
+		$this->assertSame( '', $row['referral'], 'The preview it came from is not recorded.' );
+		$this->assertSame( 'Public', $row['page_title'], 'The public page it is on still is.' );
+	}
+
+	public function test_a_published_post_keeps_its_title_and_address() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$post_id = self::factory()->post->create();
+		$url     = wp_make_link_relative( get_permalink( $post_id ) );
+
+		WP_UserOnline_Recorder::record( $url, 'Published' );
+
+		$row = $this->last_row();
+
+		$this->assertSame( 'Published', $row['page_title'], 'A public page keeps its title.' );
+		$this->assertSame( $url, $row['page_url'], 'And its address.' );
+	}
+
 	public function test_counting_is_cached_for_the_request_and_reset_by_a_write() {
 		WP_UserOnline_Recorder::record( '/one', 'One' );
 

@@ -69,6 +69,18 @@ class WP_UserOnline_Recorder {
 			? wp_strip_all_tags( wp_unslash( $_SERVER['HTTP_REFERER'] ) )
 			: '';
 
+		// The listing is public, so a page the public cannot see is recorded
+		// without its title or address: a draft being previewed would otherwise
+		// publish its title to anyone reading it.
+		if ( self::is_private_location( $page_url ) ) {
+			$page_url   = '';
+			$page_title = '';
+		}
+
+		if ( self::is_private_location( $referral ) ) {
+			$referral = '';
+		}
+
 		$user_agent = isset( $_SERVER['HTTP_USER_AGENT'] )
 			? wp_strip_all_tags( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) )
 			: '';
@@ -124,6 +136,52 @@ class WP_UserOnline_Recorder {
 		if ( $online > (int) WP_UserOnline_Options::most( 'count' ) ) {
 			WP_UserOnline_Options::update_most( $online, time() );
 		}
+	}
+
+	/**
+	 * Whether a location on this site is one the public cannot see.
+	 *
+	 * Asked while recording, as the visitor who is there, because only they can
+	 * resolve it: url_to_postid() queries as the current user, so a private post
+	 * resolves for the member reading it and not for whoever reads the listing.
+	 * Guests are spared the lookup, since a page that is not public is one they
+	 * cannot have loaded.
+	 *
+	 * @since 4.0.4
+	 *
+	 * @param string $url Site-relative path or absolute URL.
+	 *
+	 * @return bool
+	 */
+	public static function is_private_location( $url ) {
+		$url = (string) $url;
+
+		if ( '' === $url ) {
+			return false;
+		}
+
+		$query = wp_parse_url( $url, PHP_URL_QUERY );
+
+		if ( is_string( $query ) ) {
+			wp_parse_str( $query, $args );
+
+			if ( isset( $args['preview'] ) || isset( $args['preview_id'] ) || isset( $args['preview_nonce'] ) ) {
+				return true;
+			}
+		}
+
+		if ( ! is_user_logged_in() ) {
+			return false;
+		}
+
+		if ( '/' === substr( $url, 0, 1 ) ) {
+			$home = (array) wp_parse_url( home_url() );
+			$url  = ( $home['scheme'] ?? 'http' ) . '://' . ( $home['host'] ?? '' ) . ( isset( $home['port'] ) ? ':' . $home['port'] : '' ) . $url;
+		}
+
+		$post_id = url_to_postid( $url );
+
+		return $post_id > 0 && ! is_post_publicly_viewable( $post_id );
 	}
 
 	/**
