@@ -4,7 +4,7 @@ Donate link: https://lesterchan.net/site/donation/
 Tags: useronline, usersonline, wp-useronline, online, widget  
 Requires at least: 6.8  
 Tested up to: 7.2  
-Stable tag: 4.0.3  
+Stable tag: 4.0.4  
 Requires PHP: 8.2  
 License: GPLv2 or later  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -240,6 +240,10 @@ and PHP 7.4.
 4. The users-online page a visitor sees, from the shortcode
 
 ## Changelog
+### 4.0.4
+* FIXED: Security. The users online page, which anyone can read, showed the title and address of the page each member was on, including a draft an editor was previewing and a private post. A page the public cannot see is now recorded without its title or address, and so is a referral from one. The member is still counted as online.
+* NOTE: The Users Online admin screen no longer shows where a member is when that page is a preview or a private post either, because the location is not recorded at all.
+
 ### 4.0.3
 * FIXED: A visitor who was not logged in could run any shortcode on a page holding the Users Online block, by sending it as the title of the page they were viewing. WordPress runs shortcodes over a block's output, and the title was escaped in a way that kept the square brackets. Brackets in the users online page are now encoded, so a title shows as the visitor sent it and nothing in it runs. Props khanhdlq for reporting it through Patchstack
 
@@ -286,6 +290,10 @@ and PHP 7.4.
 * NOTE: The "on", "url" and "referral" labels in the detailed listing carry translator context now, because a single word out of context is not enough to translate from. Those three msgids changed, so existing translations of them fall back to English until they are retranslated
 
 ## Upgrade Notice
+
+### 4.0.4
+
+Security fix: the public users online page showed the titles of drafts being previewed and of private posts.
 
 ### 4.0.0
 
