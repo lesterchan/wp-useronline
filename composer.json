@@ -1,6 +1,6 @@
 {
 	"name": "lesterchan/wp-useronline",
-	"description": "Enable you to display how many users are online on your WordPress site.",
+	"description": "Enables you to display how many users are online on your WordPress site, with detailed statistics.",
 	"type": "wordpress-plugin",
 	"homepage": "https://wordpress.org/plugins/wp-useronline/",
 	"license": "GPL-2.0-or-later",

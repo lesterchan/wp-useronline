@@ -9,7 +9,7 @@ Requires PHP: 8.2
 License: GPLv2 or later  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Enable you to display how many users are online on your WordPress site with detailed statistics.
+Enables you to display how many users are online on your WordPress site, with detailed statistics.
 
 ## Description
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP-UserOnline
  * Plugin URI: https://lesterchan.net/portfolio/programming/php/
- * Description: Enable you to display how many users are online on your WordPress site.
+ * Description: Enables you to display how many users are online on your WordPress site, with detailed statistics.
  * Version: 4.0.4
  * Requires at least: 6.8
  * Requires PHP: 8.2
