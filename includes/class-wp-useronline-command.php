@@ -65,9 +65,8 @@ class WP_UserOnline_Command extends WP_CLI_Command {
 		$format = isset( $assoc_args['format'] ) ? $assoc_args['format'] : 'table';
 		$users  = WP_UserOnline_Template::compact_list( 'site', 'list' );
 
-		if ( empty( $users ) ) {
-			// Nobody online is an answer, not a failure -- and on a quiet site
-			// it is the usual one.
+		if ( 'table' === $format && empty( $users ) ) {
+			// Keep the friendly message out of machine-readable output.
 			WP_CLI::success( __( 'Nobody is online.', 'wp-useronline' ) );
 
 			return;
