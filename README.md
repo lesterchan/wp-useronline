@@ -4,7 +4,7 @@ Donate link: https://lesterchan.net/site/donation/
 Tags: useronline, usersonline, wp-useronline, online, widget  
 Requires at least: 6.8  
 Tested up to: 7.2  
-Stable tag: 4.0.4  
+Stable tag: 4.0.5  
 Requires PHP: 8.2  
 License: GPLv2 or later  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -240,6 +240,9 @@ and PHP 7.4.
 4. The users-online page a visitor sees, from the shortcode
 
 ## Changelog
+### 4.0.5
+* FIXED: `wp useronline list` answered "Nobody is online." in every `--format` when there was nothing to list, so a script asking for JSON or a count got a sentence. JSON is now `[]`, a count is `0`, and CSV is its header row. The table still says it in words. Props trailwww-cell
+
 ### 4.0.4
 * FIXED: Security. The users online page, which anyone can read, showed the title and address of the page each member was on, including a draft an editor was previewing and a private post. A page the public cannot see is now recorded without its title or address, and so is a referral from one. The member is still counted as online.
 * NOTE: The Users Online admin screen no longer shows where a member is when that page is a preview or a private post either, because the location is not recorded at all.
