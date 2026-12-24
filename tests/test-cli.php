@@ -156,6 +156,21 @@ class WP_UserOnline_CLI_Test extends WP_UserOnline_TestCase {
 	}
 
 	/**
+	 * Monitoring scripts still need the requested format on a quiet site.
+	 *
+	 * @return void
+	 */
+	public function test_empty_list_passes_machine_formats_to_the_formatter() {
+		foreach ( array( 'count', 'json', 'csv', 'ids' ) as $format ) {
+			$this->run_command( 'list_', array(), array( 'format' => $format ) );
+
+			$this->assertEmpty( WP_CLI::$successes );
+			$this->assertSame( array(), $this->listed_rows() );
+			$this->assertSame( $format, end( WP_CLI::$items )['format'] );
+		}
+	}
+
+	/**
 	 * Listing records nobody: reading who is online must not add the reader.
 	 *
 	 * @return void
