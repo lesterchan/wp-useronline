@@ -156,17 +156,20 @@ class WP_UserOnline_CLI_Test extends WP_UserOnline_TestCase {
 	}
 
 	/**
-	 * Monitoring scripts still need the requested format on a quiet site.
+	 * Every other format gets its own empty output, which is what a script parses.
 	 *
 	 * @return void
 	 */
-	public function test_empty_list_passes_machine_formats_to_the_formatter() {
-		foreach ( array( 'count', 'json', 'csv', 'ids' ) as $format ) {
+	public function test_an_empty_list_keeps_to_the_requested_format() {
+		foreach ( array( 'csv', 'json', 'count', 'ids' ) as $format ) {
+			WP_CLI::$items = array();
+
 			$this->run_command( 'list_', array(), array( 'format' => $format ) );
 
-			$this->assertEmpty( WP_CLI::$successes );
-			$this->assertSame( array(), $this->listed_rows() );
-			$this->assertSame( $format, end( WP_CLI::$items )['format'] );
+			$this->assertSame( array(), $this->listed_rows(), "The formatter is given no rows for {$format}." );
+			$this->assertSame( $format, end( WP_CLI::$items )['format'], "And is asked for {$format}." );
+			$this->assertEmpty( WP_CLI::$successes, "No sentence is mixed into the {$format} output." );
+			$this->assertEmpty( WP_CLI::$logs, "Nor is any other line mixed into the {$format} output." );
 		}
 	}
 
